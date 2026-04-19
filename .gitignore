@@ -46,3 +46,6 @@ secrets.json
 
 # Lokaler Debug-Log der App (falls er aus Versehen ins Repo wandert)
 debug.log
+
+# Interne Analyse-/Diskussions-Artefakte (Multi-Agent-Review, Notizen etc.)
+discussions/
