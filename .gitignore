@@ -1,0 +1,48 @@
+# ─────────── .NET / VS / Rider / publish ───────────
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.userprefs
+*.pdb
+*.vspscc
+*.vssscc
+
+# Rider / IntelliJ / VS Code
+.vs/
+.vscode/
+.idea/
+
+# ─────────── NuGet ───────────
+*.nupkg
+*.snupkg
+project.lock.json
+*.nuget.props
+*.nuget.targets
+.nuget/
+packages/
+
+# ─────────── Build artifacts ───────────
+*.dll
+*.exe
+*.exe.config
+*.log
+*.tmp
+
+# ─────────── OS ───────────
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# ─────────── Backtext runtime files (sensible) ───────────
+# Runtime-Settings liegen in %AppData%\Backtext\ – nicht im Repo. Falls jemand sie doch hier
+# ablegt (z. B. zum Teilen), API-Keys bitte rausziehen!
+settings.local.json
+secrets.json
+*.pem
+*.key
+
+# Lokaler Debug-Log der App (falls er aus Versehen ins Repo wandert)
+debug.log

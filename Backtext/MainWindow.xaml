@@ -1,0 +1,396 @@
+<Window x:Class="Backtext.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Backtext"
+        Title="Backtext – Einstellungen"
+        Height="760" Width="820"
+        Background="#1E1E24"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
+            <TextBlock Text="🎙️" FontSize="28" Margin="0,0,10,0"/>
+            <StackPanel>
+                <TextBlock Text="Backtext" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="Speech-to-Text für Windows" Foreground="#9A9AA6"/>
+            </StackPanel>
+        </StackPanel>
+
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+
+            <!-- ───────── Allgemein ───────── -->
+            <TabItem Header="Allgemein">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="Bevorzugte Sprache der Transkription (ISO 639-1, z.B. 'de' oder 'en', leer = Auto)" FontWeight="SemiBold" Margin="0,8,0,4"/>
+                        <TextBox x:Name="TbLanguage"/>
+
+                        <TextBlock Text="Einfüge-Strategie" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                        <ComboBox x:Name="CbInsertion" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Auto (empfohlen)" Tag="Auto"/>
+                            <ComboBoxItem Content="Clipboard + Strg+V" Tag="ClipboardPaste"/>
+                            <ComboBoxItem Content="Keystroke-Simulation" Tag="KeystrokeSim"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Mikrofon" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="CbMicDevice" Grid.Column="0" DisplayMemberPath="Name" SelectedValuePath="Number"/>
+                            <Button Grid.Column="1" Content="Test" Margin="8,0,0,0" Click="OnMicTest"
+                                    ToolTip="2 Sekunden aufnehmen und den höchsten Pegel anzeigen"/>
+                        </Grid>
+                        <TextBlock x:Name="TbMicStatus" Text="" Foreground="#9A9AA6" FontSize="11" Margin="0,4,0,0"/>
+
+                        <CheckBox x:Name="CkVad" Content="Voice Activity Detection (Auto-Stop bei Stille)" Margin="0,18,0,0"/>
+                        <CheckBox x:Name="CkSound" Content="Akustisches Start/Stop-Feedback" Margin="0,8,0,0"/>
+                        <CheckBox x:Name="CkOverlay" Content="Schwebendes Overlay anzeigen" Margin="0,8,0,0"/>
+                        <CheckBox x:Name="CkDelete" Content="Audio-Datei nach Transkription löschen" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ───────── Whisper ───────── -->
+            <TabItem Header="Whisper">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="Whisper-Quelle" FontWeight="SemiBold" Margin="0,8,0,4"/>
+                        <ComboBox x:Name="CbWhisperSource" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="OpenAI API (Cloud)" Tag="OpenAi"/>
+                            <ComboBoxItem Content="Lokal (faster-whisper)" Tag="Local"/>
+                            <ComboBoxItem Content="Custom / Hetzner (self-hosted)" Tag="Hetzner"/>
+                            <ComboBoxItem Content="Hybrid – bevorzugt OpenAI, lokal als Fallback" Tag="HybridPreferOpenAi"/>
+                            <ComboBoxItem Content="Hybrid – bevorzugt lokal, OpenAI als Fallback" Tag="HybridPreferLocal"/>
+                            <ComboBoxItem Content="Hybrid – bevorzugt Hetzner, OpenAI als Fallback" Tag="HybridPreferHetzner"/>
+                        </ComboBox>
+
+                        <TextBlock Text="OpenAI API-Key (auch für Post-Processing, wenn ChatProvider=OpenAI)"
+                                   FontWeight="SemiBold" Margin="0,14,0,4"/>
+                        <PasswordBox x:Name="TbApiKey"/>
+
+                        <TextBlock Text="OpenAI Whisper-Modell" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                        <ComboBox x:Name="CbWhisperModel" IsEditable="True">
+                            <ComboBoxItem Content="whisper-1"/>
+                            <ComboBoxItem Content="gpt-4o-mini-transcribe"/>
+                            <ComboBoxItem Content="gpt-4o-transcribe"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Pfad zum lokalen Whisper-Modell (ggml-*.bin)" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TbLocalModel" Grid.Column="0"/>
+                            <Button Grid.Column="1" Content="Durchsuchen…" Margin="8,0,0,0" Click="OnBrowseLocalModel"/>
+                        </Grid>
+
+                        <TextBlock Text="Custom / Hetzner Whisper-Endpoint" FontWeight="SemiBold" Margin="0,18,0,4"/>
+                        <TextBlock Text="Base-URL (ohne /v1/…) – OpenAI-kompatibler Whisper-Server"
+                                   Foreground="#9A9AA6" FontSize="11" Margin="0,0,0,4"/>
+                        <TextBox x:Name="TbHetznerUrl"/>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Modell" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TbHetznerModel"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="API-Key (optional)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <PasswordBox x:Name="TbHetznerKey"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ───────── LLM-Chat ───────── -->
+            <TabItem Header="LLM-Chat">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="Chat-Provider für Post-Processing (Übersetzung, Mail-Rewrite, …)"
+                                   FontWeight="SemiBold" Margin="0,8,0,4"/>
+                        <ComboBox x:Name="CbChatSource" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="OpenAI (Cloud)" Tag="OpenAi"/>
+                            <ComboBoxItem Content="Ollama – lokal (localhost:11434)" Tag="OllamaLocal"/>
+                            <ComboBoxItem Content="Ollama – remote (self-hosted)" Tag="OllamaRemote"/>
+                        </ComboBox>
+
+                        <TextBlock Text="OpenAI Chat-Modell (wenn Provider = OpenAI)" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                        <ComboBox x:Name="CbChatModel" IsEditable="True">
+                            <ComboBoxItem Content="gpt-4o-mini"/>
+                            <ComboBoxItem Content="gpt-4o"/>
+                            <ComboBoxItem Content="gpt-4.1-mini"/>
+                        </ComboBox>
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Ollama – lokale Base-URL" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TbOllamaLocal"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Ollama – Remote-URL" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TbOllamaRemote"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Ollama-Modell" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="CbOllamaModel" IsEditable="True"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Modelle laden" VerticalAlignment="Bottom" Margin="8,0,0,0"
+                                    Click="OnLoadOllamaModels"
+                                    ToolTip="Liest /api/tags vom ausgewählten Ollama-Provider"/>
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="Ollama API-Key (optional)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <PasswordBox x:Name="TbOllamaKey"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="TbOllamaStatus" Text="" Foreground="#9A9AA6" FontSize="11"
+                                   Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ───────── Sprachausgabe ───────── -->
+            <TabItem Header="Sprachausgabe">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock TextWrapping="Wrap" Foreground="#9A9AA6" Margin="0,0,0,12"
+                                   Text="Wenn ein TTS-Provider gewählt ist, kann pro Übersetzungs-Hotkey das Ergebnis als Audio statt als Text ausgegeben werden (Simultan-Dolmetscher-Modus)."/>
+
+                        <TextBlock Text="TTS-Provider" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CbTtsProvider" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Keiner (nur Text)" Tag="None"/>
+                            <ComboBoxItem Content="OpenAI TTS (Cloud)" Tag="OpenAi"/>
+                            <ComboBoxItem Content="Custom / Self-hosted (OpenAI-kompatibel, z.B. openedai-speech)" Tag="Custom"/>
+                        </ComboBox>
+
+                        <TextBlock Text="OpenAI TTS-Modell" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                        <ComboBox x:Name="CbTtsModel" IsEditable="True">
+                            <ComboBoxItem Content="gpt-4o-mini-tts"/>
+                            <ComboBoxItem Content="tts-1"/>
+                            <ComboBoxItem Content="tts-1-hd"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Stimme" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                        <ComboBox x:Name="CbTtsVoice" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="alloy (neutral)"  Tag="alloy"/>
+                            <ComboBoxItem Content="echo (männlich)"  Tag="echo"/>
+                            <ComboBoxItem Content="fable (britisch)" Tag="fable"/>
+                            <ComboBoxItem Content="onyx (tief)"      Tag="onyx"/>
+                            <ComboBoxItem Content="nova (weiblich)"  Tag="nova"/>
+                            <ComboBoxItem Content="shimmer (warm)"   Tag="shimmer"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Custom / Self-hosted Endpoint" FontWeight="SemiBold" Margin="0,18,0,4"/>
+                        <TextBlock Text="Base-URL (ohne /v1/…) eines OpenAI-kompatiblen TTS-Servers, z. B. openedai-speech."
+                                   Foreground="#9A9AA6" FontSize="11" Margin="0,0,0,4"/>
+                        <TextBox x:Name="TbCustomTtsUrl"/>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Modell" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TbCustomTtsModel"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Stimme" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TbCustomTtsVoice"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="API-Key (optional)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <PasswordBox x:Name="TbCustomTtsKey"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,18,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TbTtsTest" Grid.Column="0"
+                                     Text="¡Hola! Esto es una prueba de síntesis de voz."/>
+                            <Button Grid.Column="1" Content="Test abspielen" Margin="8,0,0,0"
+                                    Click="OnTtsTest"/>
+                        </Grid>
+                        <TextBlock x:Name="TbTtsStatus" Text="" Foreground="#9A9AA6" FontSize="11"
+                                   Margin="0,4,0,0" TextWrapping="Wrap"/>
+
+                        <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Foreground="#9A9AA6" FontSize="11"
+                                   Text="Hinweis: OpenAI TTS erkennt die Sprache automatisch am Input-Text (~30 Sprachen). Für self-hosted empfiehlt sich openedai-speech (Docker) – es shimmt den OpenAI-Endpoint um Piper/Kokoro/xTTS und läuft auf CPU."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ───────── Hotkeys ───────── -->
+            <TabItem Header="Hotkeys">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="Hotkeys für die Standard-Modi (Raw, Mail-Rewrite, Rage-Mode, Meeting-Notes, Code-Kommentar)."
+                                   TextWrapping="Wrap" Foreground="#9A9AA6" Margin="0,0,0,12"/>
+                        <ItemsControl x:Name="HotkeysList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="220"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Hotkey, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <CheckBox Grid.Column="2" IsChecked="{Binding Enabled}" Content="aktiv"
+                                                  Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="#9A9AA6"
+                                   Text="Format: Ctrl+Alt+F9, Ctrl+Shift+D, Win+Alt+R … Unterstützt Ctrl/Alt/Shift/Win + F1-F24, Buchstaben, Zahlen."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ───────── Übersetzungen ───────── -->
+            <TabItem Header="Übersetzungen">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock TextWrapping="Wrap" Foreground="#9A9AA6" Margin="0,0,0,12"
+                                   Text="Pro Eintrag: Eingabesprache (optional, leer = Whisper erkennt automatisch), Zielsprache, Hotkey. Der Anzeigename wird automatisch generiert."/>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Von" Foreground="#9A9AA6" FontSize="11"/>
+                            <TextBlock Grid.Column="2" Text="Nach" Foreground="#9A9AA6" FontSize="11"/>
+                            <TextBlock Grid.Column="4" Text="Hotkey" Foreground="#9A9AA6" FontSize="11"/>
+                        </Grid>
+                        <ItemsControl x:Name="TranslationsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,4">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="2*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox Grid.Column="0"
+                                                      ItemsSource="{x:Static local:MainWindow.LanguageOptions}"
+                                                      DisplayMemberPath="DisplayName"
+                                                      SelectedValuePath="Code"
+                                                      SelectedValue="{Binding SourceLanguage, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
+                                                      ToolTip="Eingabesprache – 'Auto (DE ↔ EN)' lässt Whisper erkennen"/>
+                                            <ComboBox Grid.Column="2"
+                                                      ItemsSource="{x:Static local:MainWindow.LanguageOptions}"
+                                                      DisplayMemberPath="DisplayName"
+                                                      SelectedValuePath="Code"
+                                                      SelectedValue="{Binding TargetLanguage, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
+                                                      ToolTip="Zielsprache"/>
+                                            <TextBox Grid.Column="4"
+                                                     Text="{Binding Hotkey, UpdateSourceTrigger=PropertyChanged}"
+                                                     ToolTip="z. B. Ctrl+Alt+F8"/>
+                                            <CheckBox Grid.Column="6" IsChecked="{Binding Enabled}" Content="aktiv"
+                                                      VerticalAlignment="Center"/>
+                                            <CheckBox Grid.Column="7" IsChecked="{Binding SpeakOutput}" Content="🔊 Audio"
+                                                      Margin="12,0,0,0" VerticalAlignment="Center"
+                                                      ToolTip="Statt Text einzufügen, Übersetzung als Sprache ausgeben (TTS-Provider in 'Sprachausgabe' konfigurieren)."/>
+                                            <Button Grid.Column="8" Content="×" Width="28" Margin="8,0,0,0"
+                                                    Click="OnRemoveTranslation" Tag="{Binding}"
+                                                    ToolTip="Zeile entfernen"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding DisplayLabel}"
+                                                   Foreground="#9A9AA6"
+                                                   FontSize="11"
+                                                   Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="+ Übersetzung hinzufügen" HorizontalAlignment="Left"
+                                Margin="0,12,0,0" Click="OnAddTranslation"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ───────── Vokabular ───────── -->
+            <TabItem Header="Vokabular">
+                <StackPanel Margin="8">
+                    <TextBlock TextWrapping="Wrap" Foreground="#9A9AA6" Margin="0,0,0,8"
+                               Text="Eine Zeile pro Begriff. Diese werden als Kontext an Whisper mitgegeben und helfen bei Eigennamen/Fachbegriffen."/>
+                    <TextBox x:Name="TbVocab" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" MinHeight="300"/>
+                </StackPanel>
+            </TabItem>
+
+            <!-- ───────── Erweitert ───────── -->
+            <TabItem Header="Erweitert">
+                <StackPanel Margin="8">
+                    <TextBlock Text="Sample Rate (Hz)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TbSampleRate"/>
+
+                    <TextBlock Text="VAD Silence Timeout (ms)" FontWeight="SemiBold" Margin="0,12,0,4"/>
+                    <TextBox x:Name="TbVadTimeout"/>
+
+                    <TextBlock Text="Max. Aufnahmedauer (Sekunden)" FontWeight="SemiBold" Margin="0,12,0,4"/>
+                    <TextBox x:Name="TbMaxSec"/>
+
+                    <TextBlock Text="History – max. Einträge" FontWeight="SemiBold" Margin="0,12,0,4"/>
+                    <TextBox x:Name="TbHistoryMax"/>
+
+                    <Button Content="Settings-Ordner öffnen" HorizontalAlignment="Left" Margin="0,18,0,0" Click="OnOpenSettingsFolder"/>
+                </StackPanel>
+            </TabItem>
+
+        </TabControl>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Abbrechen" Background="#3A3A45" Click="OnCancel" Margin="0,0,8,0"/>
+            <Button Content="Speichern" Click="OnSave"/>
+        </StackPanel>
+    </Grid>
+</Window>
